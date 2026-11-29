@@ -40,7 +40,7 @@ The emulator can also be started from [pico-bootLoader](https://github.com/PicoP
 1. **Flash the emulator.** Download the `.uf2` for your board from the [Releases](https://github.com/PicoPlus-devel/pico-toaplan/releases) page; the table under [Supported hardware](#supported-hardware) gives the file name for each board. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears.
 2. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT. The board creates the folders `/roms/arcade/ZEROWING`, `/roms/arcade/HELLFIRE`, `/roms/arcade/OUTZONE` and `/roms/arcade/TRUXTON` the first time it starts with the card inserted, and shows which files are missing.
 3. **Copy the ROM sets.** Copy MAME's `zerowing.zip`, `hellfire.zip`, `outzone.zip` and `truxton.zip` into the folder of the same name, with a card reader or through [USB drive mode](#usb-drive-mode) from the screen that reports the missing files. One game is enough. The ROM sets are not part of this project, and holding the rights to them is the user's responsibility; [Game data](#game-data) describes which versions are accepted and how the files are recognised.
-4. **Play.** Insert the card and power on the board. With more than one game on the card, a menu chooses one; the game played last is preselected and starts by itself after ten seconds. Loading takes one to two seconds. Press **SELECT** to insert a coin and **START** to start a game.
+4. **Play.** Insert the card and power on the board. With more than one game on the card, a carousel shows the title screen of each with its name and version to the right of it, the selected game in colour in the middle: **UP** and **DOWN** move one game, **LEFT** and **RIGHT** three, and **A** or **START** starts the selected one. The game played last is preselected and starts by itself after ten seconds. When pico-bootLoader's attract mode starts the emulator, the carousel runs on to a randomly chosen game, which blinks and then starts; any button stops it. Loading takes one to two seconds. Press **SELECT** to insert a coin and **START** to start a game.
 
 ***
 
@@ -285,7 +285,7 @@ tools/m68k_dispatch.py /path/to/Musashi/m68kops.c toaplan/musashi --hot toaplan/
 tools/z80gen.py toaplan/cpu/z80.lst toaplan/cpu/z80_ops.h
 ```
 
-The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is made from Zero Wing's title screen by `tools/mkdefaultss.py`, the screenshots of this README by `tools/screenshots.sh`, and the menu artwork of pico-bootLoader by `tools/mkartwork.py` from the pictures of `tools/capture_footage.sh`; all take the pictures from your own ROM sets through the host harness. `tools/mkupdateall.py` writes the sets into pico-bootLoader's `updateAll/updateAll.json` from the ROM table, `toaplan/tp_sets.c`.
+The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is made from Zero Wing's title screen by `tools/mkdefaultss.py`, the screenshots of this README by `tools/screenshots.sh`, and the menu artwork of pico-bootLoader by `tools/mkartwork.py` from the pictures of `tools/capture_footage.sh`; all take the pictures from your own ROM sets through the host harness. The pictures of the game carousel (`carousel_art.c`) are made from each game's title screen by `tools/carousel_frames.sh` with pico_shared's `tools/mkcarousel.py`, also from your own ROM sets. `tools/mkupdateall.py` writes the sets into pico-bootLoader's `updateAll/updateAll.json` from the ROM table, `toaplan/tp_sets.c`.
 
 ### Host test harness
 

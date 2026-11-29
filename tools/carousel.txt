@@ -1,0 +1,11 @@
+# The pictures of the game carousel, one line per set in the order of
+# tp_sets (toaplan/tp.h): the title screen of each game, from the frames
+# tools/carousel_frames.sh takes. The frame is the picture alone (--view):
+# Zero Wing's and Hellfire's 320x240 raster, Out Zone and Truxton upright
+# (240x320).
+#
+# name     frame                        x0  y0   x1   y1  [vertical]
+zerowing   zerowing/view_00660.ppm       0   0  320  240
+hellfire   hellfire/view_00600.ppm       0   0  320  240
+outzone    outzone/view_01350.ppm        0   0  240  320  vertical
+truxton    truxton/view_00540.ppm        0   0  240  320  vertical

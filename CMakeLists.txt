@@ -114,6 +114,8 @@ add_executable(${projectname}
     ${TP_M68K_SRC}
     DefaultSS444.c
     DefaultSS555.c
+    carousel_art.c
+    pico_shared/carousel.cpp
 )
 
 # The YM3812: emu8950 made at the chip's own rate (the sound board steps it

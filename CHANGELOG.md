@@ -15,7 +15,7 @@ An emulator of the arcade games Truxton, Hellfire, Zero Wing and Out Zone (Toapl
 
 ## v0.1
 
-- First release: *Truxton*, *Hellfire*, *Zero Wing* and *Out Zone*, from MAME's ROM sets, with music and sound effects. With more than one game on the SD card, a menu at the start chooses one.
+- First release: *Truxton*, *Hellfire*, *Zero Wing* and *Out Zone*, from MAME's ROM sets, with music and sound effects. With more than one game on the SD card, a carousel at the start shows them, with the title screen of each game; in pico-bootLoader's attract mode it runs on to the game that is about to start.
 - Two players, each with a controller.
 - *Out Zone* and *Truxton* are shown upright, or full screen for a monitor turned on its side with the *Tate mode* setting.
 - The DIP switches can be changed in the settings menu. Saving a change restarts the game.
