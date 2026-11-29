@@ -1,0 +1,108 @@
+The emulated board in this directory is built from these sources:
+
+  tp.c, tp.h, tp_internal.h, tp_bus.h, tp_port.h
+      After MAME's src/mame/toaplan/toaplan1.cpp (the games' main maps and
+      machine configs, reset_sound_w, screen_vblank; license BSD-3-Clause,
+      copyright-holders Darren Olafson, Quench, Stephane Humbert) and
+      toaplan_bcu.cpp, toaplan_fcu.cpp and toaplan_video_controller.cpp
+      (their host maps; license BSD-3-Clause, copyright-holders Darren
+      Olafson, Quench): the 68000's memory maps of the four games, the
+      interrupt, the BCU's and FCU's registers, the RAM shared with the Z80
+      and the frame of the two CPUs run in turns. Added here: Zero Wing's
+      kill flash left out on request (TP_OPT_NO_KILL_FLASH). Written for this
+      project; GNU General Public License v3.0 (see ../LICENSE).
+
+  tp_sndcpu.c
+      After MAME's toaplan1.cpp (sound_map, the games' sound I/O maps,
+      reset_sound; license as above): the Z80's maps; the YM3812's timers
+      and status as pico-robocop keeps them. Written for this project, from
+      pico-bublbobl's bb_sndcpu.c; GNU General Public License v3.0.
+
+  tp_sound.c
+      The YM3812's rendering from the frame's register writes, and the level
+      of MAME's machine configs (license as above). Written for this project,
+      from pico-bublbobl's bb_sound.c (from pico-robocop's rc_sound.c); GNU
+      General Public License v3.0.
+
+  tp_video.c
+      After MAME's toaplan1.cpp (screen_update, pri_cb), toaplan_bcu.cpp
+      (the tile layers, their scroll offsets and categories) and
+      toaplan_fcu.cpp (draw_sprites, the sprite buffer) (licenses as
+      above): the four layers and the sprites with their priorities, drawn
+      tile by tile into the raster or the views (upright, turned). Written
+      for this project; GNU General Public License v3.0.
+
+  tp_load.c, tp_sets.c
+      After MAME's toaplan1.cpp and src/mame/toaplan/toaplipt.h (the ROM
+      layouts, tilelayout, the ROM sets, the DIP switches and the territory
+      jumpers; license BSD-3-Clause, copyright-holders Quench, Stephane
+      Humbert for toaplipt.h): the tile decoding and the sets. Written for
+      this project; GNU General Public License v3.0.
+
+  tp_input.c, tp_input.h
+      The controllers, from pico-bublbobl's bb_input.c (from pico-robocop2,
+      pico-robocop, pico-system16 and pico-salamander, after pico-1943's
+      c1943_input.c); GNU General Public License v3.0.
+
+  romload.c
+      The ROM set loader of pico-bublbobl (from pico-robocop2, pico-system16,
+      pico-tmnt, pico-rastan, pico-contra, pico-ddragon, pico-salamander,
+      pico-1943, pico-galagino and pico-mooncresta); GNU General Public
+      License v3.0.
+
+  musashi/
+      Musashi, the 68000 core by Karl Stenerud (MIT licence, see the notice
+      at the top of musashi/m68kcpu.c), as pico-robocop2 carries it (from
+      pico-robocop, pico-system16, pico-tmnt, pico-rastan and
+      pico-salamander): the jump table built at run time replaced by tables
+      made ahead of time (musashi/tp_m68k_dispatch.h, by
+      ../tools/m68k_dispatch.py, with this project's hot_handlers.txt), the
+      bus error state, the FPU and the MMU left out, pico-system16's polling
+      loop detector (tp_m68k_spin_check in m68kcpu.c) and a skip of the
+      program's counting waiting loops (count_loop_skip). Added here: the
+      RESET instruction's line out (tp_m68k_reset_out), which resets the Z80
+      in Zero Wing and Out Zone.
+
+  cpu/z80.c, cpu/z80.h, cpu/z80.lst, cpu/z80_ops.h
+      MAME's Z80 core (src/devices/cpu/z80, license BSD-3-Clause,
+      copyright-holders Juergen Buchmueller, Andrei I. Holub) in plain C, as
+      pico-bublbobl carries it (from pico-system16, pico-tmnt, pico-rastan,
+      pico-ddragon, pico-salamander, pico-1943, pico-galagino and
+      pico-mooncresta); z80_ops.h is generated from z80.lst by
+      ../tools/z80gen.py, with the polling loop detector of pico-rastan,
+      pico-system16 and pico-bublbobl (z80_spin_check, spin_keep).
+
+  emu8950/
+      emu8950, the YM3812 emulator by Mitsutaka Okazaki, with the fast
+      rendering for the RP2040 and RP2350 by Graham Sanderson (MIT licence,
+      see the notice at the top of emu8950/emu8950.c), as pico-bublbobl
+      carries it (from pico-robocop and pico-doom). The four games use the
+      chip's rhythm mode, which the fast rendering leaves out, so the chip is
+      rendered a sample at a time (EMU8950_LINEAR, EMU8950_SLOT_RENDER and
+      EMU8950_NO_PERCUSSION_MODE off): that path's functions and tables are
+      placed in SRAM (EMU_HOT, EMU_RAM in emu8950.c), and slot_render.h
+      declares the table it needs on the board as well.
+
+The BSD-3-Clause licence of the MAME sources:
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+  1. Redistributions of source code must retain the above copyright notice,
+     this list of conditions and the following disclaimer.
+  2. Redistributions in binary form must reproduce the above copyright notice,
+     this list of conditions and the following disclaimer in the documentation
+     and/or other materials provided with the distribution.
+  3. Neither the name of the copyright holder nor the names of its
+     contributors may be used to endorse or promote products derived from this
+     software without specific prior written permission.
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+  POSSIBILITY OF SUCH DAMAGE.
