@@ -33,7 +33,7 @@ EMU8950=(
 COMMON=(
   $OPT -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
   -D_DEFAULT_SOURCE -DTP_M68K_PROFILE=1 ${DEFS:-} "${EMU8950[@]}"
-  -I toaplan -I toaplan/musashi -I toaplan/emu8950 -I third_party/miniz
+  -I toaplan -I toaplan/musashi -I toaplan/emu8950 -I third_party/miniz -I pico_shared
   -DMINIZ_NO_STDIO -DMINIZ_NO_TIME -DMINIZ_NO_ARCHIVE_APIS -DMINIZ_NO_DEFLATE_APIS
   -DMINIZ_NO_ZLIB_APIS -DMINIZ_NO_ZLIB_COMPATIBLE_NAMES
 )
@@ -49,6 +49,8 @@ C_SRC=(
   toaplan/tp_sound.c
   toaplan/tp_input.c
   toaplan/romload.c
+  toaplan/tp_flash.c
+  pico_shared/flashstore_core.c
   toaplan/cpu/z80.c
   toaplan/musashi/m68kcpu.c
   toaplan/musashi/m68kops.c

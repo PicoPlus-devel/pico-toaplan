@@ -227,3 +227,136 @@ out:
             free_fn(out[p]);
     return got;
 }
+
+/* ---------------------------------------------------------------------------
+ * A window of a part at a time (the flash store, pico_shared's
+ * flashstore_core.h), the same bytes as tp_load's. A file's bytes go to its
+ * region's even or odd lane (offset & 1, at offset >> 1), or as they are to
+ * a plain region (the Z80's, Out Zone's whole-word tiles): the key is
+ * region * 2 + lane. The program's word k is (even[k] << 8) | odd[k]; a
+ * window of tiles takes rows o0..o1 of each lane from both halves, put after
+ * the window as [first half][second half] lanes for decode_tiles (Out Zone:
+ * the whole words first, split into the lanes).
+ * ------------------------------------------------------------------------ */
+void tp_part_sizes(tp_set_id_t set, int v, uint32_t *sizes)
+{
+    (void)v;
+    const tp_set_info_t *s = &tp_sets[set];
+    for (int p = 0; p < TP_P_COUNT; p++)
+        sizes[p] = 0;
+    sizes[TP_P_MAIN] = s->region_size[TP_R_MAIN];
+    sizes[TP_P_SOUND] = s->region_size[TP_R_SOUND];
+    sizes[TP_P_TILES] = s->region_size[TP_R_TILES];
+    sizes[TP_P_SPRITES] = s->region_size[TP_R_SPRITES];
+}
+
+/* whether the version's tiles are whole words (TP_R_TILES_W, Out Zone) */
+int tp_tiles_whole(tp_set_id_t set, int v)
+{
+    const tp_set_info_t *s = &tp_sets[set];
+    const tp_files_t want = tp_variant_files(set, v);
+    for (int i = 0; i < s->nfiles; i++)
+        if ((want >> i & 1) && s->files[i].region == TP_R_TILES_W)
+            return 1;
+    return 0;
+}
+
+typedef struct
+{
+    const tp_set_info_t *s;
+    tp_files_t want;
+} files_ctx_t;
+
+static int file_runs(void *ctx, int i, uint32_t *size, uint32_t *crc, fs_run_t *runs)
+{
+    const files_ctx_t *c = (const files_ctx_t *)ctx;
+    if (!(c->want >> i & 1))
+        return 0;
+    const tp_romfile_t *f = &c->s->files[i];
+    *size = f->size;
+    *crc = f->crc;
+    if (f->region == TP_R_SOUND || f->region == TP_R_TILES_W)
+        runs[0] = (fs_run_t){f->region * 2, 0, f->size, f->offset};
+    else
+        runs[0] = (fs_run_t){f->region * 2 + (int)(f->offset & 1), 0, f->size, f->offset >> 1};
+    return 1;
+}
+
+int tp_load_window(tp_set_id_t set, int v, const fs_reader_t *rd, const fs_locs_t *locs, fs_stream_t *st,
+                   const uint8_t *extra, int part, uint32_t ofs, uint32_t size, uint8_t *buf)
+{
+    (void)extra;
+    const tp_set_info_t *s = &tp_sets[set];
+    uint32_t sizes[TP_P_COUNT];
+    tp_part_sizes(set, v, sizes);
+    if (part < 0 || part >= TP_P_COUNT || !size || ofs + size > sizes[part])
+        return 0;
+    fs_window_t w;
+    memset(&w, 0, sizeof(w));
+    uint8_t *even = NULL, *odd = NULL, *plain = NULL;
+    uint32_t q = 0; /* a lane slice's bytes */
+    switch (part)
+    {
+    case TP_P_MAIN:
+        if ((ofs | size) & 1)
+            return 0;
+        memset(buf, 0, size);
+        w.want[0] = (fs_want_t){TP_R_MAIN * 2, ofs / 2, (ofs + size) / 2, buf + 1, 2, 0};
+        w.want[1] = (fs_want_t){TP_R_MAIN * 2 + 1, ofs / 2, (ofs + size) / 2, buf, 2, 0};
+        w.nwant = 2;
+        break;
+    case TP_P_SOUND:
+        memset(buf, 0, size);
+        w.want[0] = (fs_want_t){TP_R_SOUND * 2, ofs, ofs + size, buf, 1, 0};
+        w.nwant = 1;
+        break;
+    case TP_P_TILES:
+    case TP_P_SPRITES:
+    {
+        if ((ofs | size) & 31)
+            return 0;
+        const int r = part == TP_P_TILES ? TP_R_TILES : TP_R_SPRITES;
+        const uint32_t h = s->region_size[r] / 4; /* the second half's lane offset */
+        const uint32_t o0 = ofs / 4;
+        q = size / 4;
+        even = buf + size;
+        odd = even + 2 * q;
+        memset(even, 0, 4 * q); /* MAME's regions are 00 where no file is loaded */
+        if (part == TP_P_TILES && tp_tiles_whole(set, v))
+        {
+            /* whole words: plain bytes 2k, 2k+1 are lane byte k */
+            plain = odd + 2 * q;
+            memset(plain, 0, 4 * q);
+            w.want[0] = (fs_want_t){TP_R_TILES_W * 2, 2 * o0, 2 * (o0 + q), plain, 1, 0};
+            w.want[1] = (fs_want_t){TP_R_TILES_W * 2, 2 * (h + o0), 2 * (h + o0 + q), plain + 2 * q, 1, 0};
+            w.nwant = 2;
+        }
+        else
+        {
+            w.want[0] = (fs_want_t){r * 2, o0, o0 + q, even, 1, 0};
+            w.want[1] = (fs_want_t){r * 2, h + o0, h + o0 + q, even + q, 1, 0};
+            w.want[2] = (fs_want_t){r * 2 + 1, o0, o0 + q, odd, 1, 0};
+            w.want[3] = (fs_want_t){r * 2 + 1, h + o0, h + o0 + q, odd + q, 1, 0};
+            w.nwant = 4;
+        }
+        break;
+    }
+    default:
+        return 0;
+    }
+    files_ctx_t c = {s, tp_variant_files(set, v)};
+    w.file = file_runs;
+    w.ctx = &c;
+    w.nfiles = s->nfiles;
+    if (!fs_window_fill(&w, rd, locs, st))
+        return 0;
+    if (plain)
+        for (uint32_t k = 0; k < 2 * q; k++)
+        {
+            even[k] = plain[2 * k];
+            odd[k] = plain[2 * k + 1];
+        }
+    if (even)
+        decode_tiles(even, odd, size, (uint32_t *)buf);
+    return 1;
+}

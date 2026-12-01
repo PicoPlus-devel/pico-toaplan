@@ -420,6 +420,12 @@ void tp_init(tp_fmt_t fmt, int samplerate)
     tp_video_init();
 }
 
+void *tp_idle_memory(uint32_t *bytes)
+{
+    *bytes = (uint32_t)sizeof(m);
+    return &m;
+}
+
 int tp_start(tp_set_id_t set, int variant, const uint8_t *const *parts, const uint32_t *part_sizes,
              tp_alloc_fn fast, tp_alloc_fn slow)
 {

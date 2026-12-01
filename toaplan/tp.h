@@ -34,6 +34,8 @@
 
 #include <stdint.h>
 
+#include "flashstore_core.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -218,8 +220,45 @@ typedef enum
 tp_files_t tp_load(tp_set_id_t set, int v, const tp_io_t *io, const char *dir, void *(*alloc)(uint32_t),
                    void (*free_fn)(void *), const uint8_t **parts, uint32_t *part_sizes);
 
+/* --- The flash store (boards without PSRAM; pico_shared's flashstore_core.h)
+ * Finds the files in `want` as tp_probe does and notes in locs where each is,
+ * so that the store can stream them again without a scan of the folders.
+ * Returns the mask of the wanted files found. */
+tp_files_t tp_locate(tp_set_id_t set, tp_files_t want, const tp_io_t *io, const char *dir, fs_locs_t *locs);
+
+/* Whether the version's tiles are whole words (Out Zone): a window of them
+ * needs more room (tp_flash.c). */
+int tp_tiles_whole(tp_set_id_t set, int v);
+
+/* Each part's size in the flash store for the variant (0: none there). */
+void tp_part_sizes(tp_set_id_t set, int v, uint32_t *sizes);
+
+/* A window of a part, ofs..ofs+size-1, built in buf from the files
+ * tp_locate found (rd reads them): the same bytes as tp_load makes.
+ * Returns 1 when done. */
+int tp_load_window(tp_set_id_t set, int v, const fs_reader_t *rd, const fs_locs_t *locs, fs_stream_t *st,
+                   const uint8_t *extra, int part, uint32_t ofs, uint32_t size, uint8_t *buf);
+
+/* The store's description of a version (tp_flash.c): its parts, and how to
+ * build them, from dir through io. ctx must stay while s is used. */
+typedef struct
+{
+    tp_set_id_t set;
+    int variant;
+    const tp_io_t *io;
+    const char *dir;
+    fs_reader_t rd;
+} tp_flash_ctx_t;
+void tp_flash_set(fs_set_t *s, tp_flash_ctx_t *ctx, tp_set_id_t set, int v, const tp_io_t *io,
+                  const char *dir);
+
 /* Once: the canvas format and the sound's sample rate. */
 void tp_init(tp_fmt_t fmt, int samplerate);
+
+/* The machine's own memory (*bytes of it), for a buffer while no set runs
+ * (the flash store's copy). It holds nothing then that is kept: clear it and
+ * call tp_init again before a set is started. */
+void *tp_idle_memory(uint32_t *bytes);
 
 /* Memory the machine asks for once at its start: fast (SRAM on the board)
  * for what it reads all the time, slow (PSRAM) for the rest. */
