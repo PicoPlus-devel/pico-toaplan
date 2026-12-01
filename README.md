@@ -1,8 +1,8 @@
 # pico-toaplan
 
-**pico-toaplan** is an emulator of four arcade games by Toaplan, **Truxton** (1988), **Hellfire** (1989), **Zero Wing** (1989) and **Out Zone** (1990), for RP2350-based microcontroller boards with PSRAM, with video and audio over HDMI. It emulates the board the four games share: a Motorola 68000 main CPU at 10 MHz, a Z80 at 3.5 MHz that reads the controls and plays the music, a Yamaha YM3812 sound chip, and Toaplan's two video chips, the BCU with four scrolling tile layers and the FCU with the sprites. The emulation is based on the toaplan1 driver of [MAME](https://www.mamedev.org/) with MAME's Toaplan video devices, the 68000 core [Musashi](https://github.com/kstenerud/Musashi), MAME's Z80 core, and emu8950 for the YM3812.
+**pico-toaplan** is an emulator of four arcade games by Toaplan, **Truxton** (1988), **Hellfire** (1989), **Zero Wing** (1989) and **Out Zone** (1990), for RP2350-based microcontroller boards, with video and audio over HDMI. It emulates the board the four games share: a Motorola 68000 main CPU at 10 MHz, a Z80 at 3.5 MHz that reads the controls and plays the music, a Yamaha YM3812 sound chip, and Toaplan's two video chips, the BCU with four scrolling tile layers and the FCU with the sprites. The emulation is based on the toaplan1 driver of [MAME](https://www.mamedev.org/) with MAME's Toaplan video devices, the 68000 core [Musashi](https://github.com/kstenerud/Musashi), MAME's Z80 core, and emu8950 for the YM3812.
 
-It runs on the [Adafruit Fruit Jam](https://www.adafruit.com/product/6200), the [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107) with the Adafruit DVI breakout, the [Murmulator M2](https://murmulator.ru), the [Adafruit Feather RP2350 with HSTX Port](https://www.adafruit.com/product/6130) with PSRAM, the [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pimoroni Pico Plus 2, the [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3), and the [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) with PSRAM; see [Supported hardware](#supported-hardware).
+It runs on the [Adafruit Fruit Jam](https://www.adafruit.com/product/6200), the [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107) or a Raspberry Pi Pico 2 with the Adafruit DVI breakout, the [Murmulator M2](https://murmulator.ru), the [Adafruit Feather RP2350 with HSTX Port](https://www.adafruit.com/product/6130), the [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pimoroni Pico Plus 2 or a Raspberry Pi Pico 2, the [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3), and the [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero); see [Supported hardware](#supported-hardware). PSRAM is optional: on a board without it, the games run from the board's flash memory; see [Boards without PSRAM](#boards-without-psram).
 
 It uses the same menu, display, audio and controller framework as this family of emulators:
 
@@ -82,14 +82,14 @@ The games as the emulator draws them. The pictures were captured with the [host 
 
 Worth knowing before you start:
 
-- **PSRAM is required.** A game's data, 1.3 to 1.8 MB, is built in PSRAM each time it starts. A board without PSRAM shows a screen that says so.
+- **PSRAM is optional.** On a board with PSRAM, a game's data, 1.3 to 1.8 MB, is built there each time it starts. On a board without PSRAM, it is copied into the board's flash the first time it starts. See [Boards without PSRAM](#boards-without-psram).
 - **The games run at 60 Hz**, the refresh rate of the HDMI output, one frame of the arcade board per frame of the display. The arcade board runs at 57.61 Hz, and at 55.16 Hz for Out Zone, so the games run about 4% faster than in the arcade, and Out Zone about 9%. The sound chip keeps its pitch: it is rendered in real time.
 - **Pictures are left out only when needed.** In busy scenes a frame sometimes takes longer than the display allows; the picture of that frame is then not drawn, while the game and its sound keep running at 60. On the Fruit Jam this happens for a few percent of the frames during play.
 - **Out Zone and Truxton are vertical games.** With *Tate mode* off they are shown upright, between black borders; *Tate mode* shows them full screen for a monitor turned on its side. See [Tate mode](#tate-mode).
 - **Two players**, each with a controller. Zero Wing and Hellfire come in a 2P set, in which two players play at the same time, and a 1P set, in which they take turns.
 - **No save states, and high scores are not kept.** A high score survives until the board is reset or powered off.
 - **The DIP switches start at MAME's defaults.** They can be changed in the settings menu; see [DIP switches](#dip-switches). Zero Wing's red kill flash is off by default; see the warning above.
-- Development and testing take place on the host test harness and on the Adafruit Fruit Jam. The other supported boards are built by the release workflow but need more testing.
+- Development and testing take place on the host test harness and on the Adafruit Fruit Jam. The other supported boards are built by the release workflow but need more testing. Running without PSRAM has been tested on the Fruit Jam with the *Disable PSRAM* setting.
 
 ***
 
@@ -130,26 +130,43 @@ When no version of any game is complete, the board shows a screen that names the
 
 ## Supported hardware
 
-An RP2350 board with PSRAM is required, and video must run over HSTX. Only the seven hardware configurations below are built; the build stops with an error for RP2040 boards and for the configurations that use the bit-banged PicoDVI driver.
+An RP2350 board is required, and video must run over HSTX. PSRAM is optional; see [Boards without PSRAM](#boards-without-psram). Only the seven hardware configurations below are built; the build stops with an error for RP2040 boards and for the configurations that use the bit-banged PicoDVI driver.
 
 | HW_CONFIG | Hardware | Binary |
 | --- | --- | --- |
-| 2 | [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107) with the [Adafruit DVI Breakout](https://www.adafruit.com/product/4984) and a microSD breakout, on a breadboard or on the [PicoNES PCB](https://github.com/PicoPlus-devel/pico_shared/blob/main/PCB/README.md). A Raspberry Pi Pico 2 has no PSRAM and cannot run the games. | `picoToaplan_AdafruitDVISD_pico2_arm.uf2` |
+| 2 | [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107) with the [Adafruit DVI Breakout](https://www.adafruit.com/product/4984) and a microSD breakout, on a breadboard or on the [PicoNES PCB](https://github.com/PicoPlus-devel/pico_shared/blob/main/PCB/README.md). A Raspberry Pi Pico 2, which has no PSRAM, runs the games from flash. | `picoToaplan_AdafruitDVISD_pico2_arm.uf2` |
 | 8 | [Adafruit Fruit Jam](https://www.adafruit.com/product/6200) | `picoToaplan_AdafruitFruitJam_arm_piousb.uf2` |
 | 13 | [Murmulator M2](https://murmulator.ru) | `picoToaplan_MurmulatorM2_arm.uf2` |
-| 14 | [Adafruit Feather RP2350 with HSTX Port](https://www.adafruit.com/product/6130) with 8 MB PSRAM, TLV320DAC3100 I2S DAC and microSD breakout | `picoToaplan_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2` |
-| 15 | [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pimoroni Pico Plus 2 | `picoToaplan_OlimexPicoPC_arm.uf2` |
+| 14 | [Adafruit Feather RP2350 with HSTX Port](https://www.adafruit.com/product/6130), with or without PSRAM, TLV320DAC3100 I2S DAC and microSD breakout | `picoToaplan_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2` |
+| 15 | [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pimoroni Pico Plus 2 or a Raspberry Pi Pico 2 | `picoToaplan_OlimexPicoPC_arm.uf2` |
 | 17 | [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3) | `picoToaplan_PicoComputer3_arm.uf2` |
-| 18 | [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero), with PSRAM fitted | `picoToaplan_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` |
+| 18 | [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) | `picoToaplan_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` |
 
 Notes per configuration:
 
 - **HW_CONFIG 8**: no additional hardware is required apart from one or two USB game controllers. Button 2 switches the NeoPixel VU meter on and off.
-- **HW_CONFIG 14**: the Feather RP2350 is sold [with 8 MB PSRAM onboard](https://www.adafruit.com/product/6130) and [without PSRAM](https://www.adafruit.com/product/6000); only the variant with PSRAM, or one with a PSRAM chip soldered on, runs the games.
-- **HW_CONFIG 15**: a board with PSRAM is required, with its chip select on GPIO 8 or GPIO 47. A NES or SNES controller can be connected to the UEXT connector: clock on GPIO 5, latch on GPIO 9 and data on GPIO 20.
+- **HW_CONFIG 14**: the Feather RP2350 is sold [with 8 MB PSRAM onboard](https://www.adafruit.com/product/6130) and [without PSRAM](https://www.adafruit.com/product/6000). The variant without PSRAM runs the games from its 8 MB of flash, which has room for every game, or uses a PSRAM chip when one is soldered onto the board.
+- **HW_CONFIG 15**: a standard Raspberry Pi Pico 2 runs the games from flash; its 4 MB, less the 260 KB that pico-launcher keeps at the end, have room for every game. A board with 8 MB of PSRAM uses it, with its chip select on GPIO 8 or GPIO 47. A NES or SNES controller can be connected to the UEXT connector: clock on GPIO 5, latch on GPIO 9 and data on GPIO 20.
 - **HW_CONFIG 17**: the Pico Computer 3 has 8 MB of PSRAM on the board. Up to two NES or SNES controllers and a Wii Classic controller connect to its I/O header H4; see [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) in the pico-infonesPlus readme.
-- **HW_CONFIG 18**: a PCB for the [Waveshare RP2350-PiZero](https://www.waveshare.com/rp2350-pizero.htm), designed by Liu Szuping ([szuping](https://github.com/szuping)). A PSRAM chip has to be soldered onto the RP2350-PiZero; a board that combines it with a non-Winbond flash chip needs the [flash_config fix](https://github.com/PicoPlus-devel/pico-infonesPlus#psram-with-a-non-winbond-flash-chip) first. During play, some TVs and monitors lose the picture for a few seconds at a time, while others show it without interruption. This is a limitation of the RP2350-PiZero at 384 MHz. See [PCB with Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) in the pico-infonesPlus readme.
+- **HW_CONFIG 18**: a PCB for the [Waveshare RP2350-PiZero](https://www.waveshare.com/rp2350-pizero.htm), designed by Liu Szuping ([szuping](https://github.com/szuping)). Without PSRAM the games run from flash. PSRAM is optional and has to be soldered onto the RP2350-PiZero; a board that combines it with a non-Winbond flash chip needs the [flash_config fix](https://github.com/PicoPlus-devel/pico-infonesPlus#psram-with-a-non-winbond-flash-chip) first. During play, some TVs and monitors lose the picture for a few seconds at a time, while others show it without interruption. This is a limitation of the RP2350-PiZero at 384 MHz. See [PCB with Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) in the pico-infonesPlus readme.
 - **Audio** is sent over HDMI by default. Configurations 8, 13, 14, 17 and 18 also have an I2S audio output, selected with *External Audio* in the settings menu; on the Fruit Jam, plugging in headphones selects it automatically. Configuration 2 has HDMI audio only. Configuration 15 plays the sound through HDMI and the board's audio jack at the same time.
+
+### Boards without PSRAM
+
+A game's data does not fit in the internal SRAM of the RP2350. On a board with PSRAM it is built there each time the game starts. On a board without PSRAM, such as a Raspberry Pi Pico 2, it is copied into the board's flash memory, after the program, the first time the game is started: a screen shows the progress of the copy, the board restarts, and the game starts. Later starts use the copy and take a fraction of a second. The flash holds one game at a time; starting another game copies that one over it. On the Adafruit Fruit Jam, with its PSRAM switched off by the *Disable PSRAM* setting, the copy of Out Zone took 13 seconds, and the game ran from flash; its heaviest scenes, which drop frames with PSRAM as well, dropped a few more.
+
+The flash a game needs:
+
+| Game | Flash |
+| --- | --- |
+| Truxton | 1344 KB |
+| Hellfire | 1344 KB |
+| Zero Wing | 1600 KB |
+| Out Zone | 1856 KB |
+
+A board with 4 MB of flash, such as the Raspberry Pi Pico 2, has room for about 3 MB after the program, enough for every game.
+
+Started from pico-bootLoader, the program sits 512 KB further into flash, so the room is 512 KB less, and every game still fits. Another application that the loader writes into flash can overwrite the copy, which is then made again the next time the game starts. The loader's attract mode starts the emulator on boards without PSRAM as well; it picks only games that fit, and copies the game it picks first when that game is not in flash.
 
 For wiring and assembly instructions, see the setup sections of the [pico-infonesPlus README](https://github.com/PicoPlus-devel/pico-infonesPlus#setup). Flashing works the same for every board: hold BOOTSEL while connecting the board over USB, then copy the `.uf2` file onto the USB drive that appears.
 
@@ -290,6 +307,8 @@ cd pico-toaplan
 
 Every configuration must be built with `-2` (RP2350). `EXTRA_CMAKE_ARGS=-DTP_FRAME_STATS=1` prints over the serial console, every five seconds, the frame rate, the pictures drawn, the time a frame takes per part (the 68000, the Z80, the YM3812, drawing the layers and the sprites), the time left before the display needs the next frame and the HDMI audio queue. The printout itself holds the first core for about two frames, which is heard as a short gap in the sound every five seconds; the normal build has none.
 
+Four more options are for testing the flash copy of [Boards without PSRAM](#boards-without-psram). `-DFLASH_STORE_TEST=1` runs the games from the flash copy on a board with PSRAM as well. `-DFLASH_STORE_LIMIT_KB=3072` gives the copy no more flash than a Raspberry Pi Pico 2 has. `-DTP_FORCE_SET=OUTZONE` starts that game, by its folder name, after the carousel's wait. In a build for pico-bootLoader (`-b`), `-DFLASH_STORE_ATTRACT_TEST=1` makes every start from the loader's menu behave as a start by its attract mode.
+
 Generated files are checked in, so the build does not need Python. `toaplan/musashi/m68kops.c` holds Musashi's 68000 opcode handlers with the dispatch tables of `tools/m68k_dispatch.py` in place of the jump table Musashi builds at run time; the script also marks the handlers the games run most (`toaplan/musashi/hot_handlers.txt`, from the host harness's `--profile`) for placement in SRAM. `toaplan/cpu/z80_ops.h`, the Z80's instructions, is generated from MAME's instruction list `toaplan/cpu/z80.lst`:
 
 ```sh
@@ -302,7 +321,7 @@ The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is made from
 
 ### Host test harness
 
-The emulated board in `toaplan/` is plain C without Pico dependencies, and also builds for Linux. `hosttest/build.sh` builds `hosttest/tp_host`, which runs a game on a PC, writes frames as PPM (also as the upright or turned view, `--view`) and the sound as WAV, writes a checksum of the RAM (`--hash`) or of the picture in every view (`--fbhash`) per frame, counts the 68000's opcode handlers for the hot list (`--profile`), or plays it live in a window with SDL2 (`--live`). Built with `DEFS=-DTP_Z80_COUNT=1`, it also counts what the Z80 runs. Run it without arguments for its usage; the options are described at the top of `hosttest/tp_host.c`.
+The emulated board in `toaplan/` is plain C without Pico dependencies, and also builds for Linux. `hosttest/build.sh` builds `hosttest/tp_host`, which runs a game on a PC, writes frames as PPM (also as the upright or turned view, `--view`) and the sound as WAV, writes a checksum of the RAM (`--hash`) or of the picture in every view (`--fbhash`) per frame, counts the 68000's opcode handlers for the hot list (`--profile`), or plays it live in a window with SDL2 (`--live`). Built with `DEFS=-DTP_Z80_COUNT=1`, it also counts what the Z80 runs. Run it without arguments for its usage; the options are described at the top of `hosttest/tp_host.c`. With `--store`, `tp_host` copies the set into a simulated flash, as a board without PSRAM does, checks the copy against the data built for PSRAM, and runs the game from it.
 
 ```sh
 hosttest/build.sh
