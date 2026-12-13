@@ -1,6 +1,6 @@
 # pico-toaplan
 
-An emulator of the arcade games Truxton, Hellfire, Zero Wing and Out Zone (Toaplan, 1988-1990), for RP2350 boards with HDMI output.
+An emulator of the arcade games Truxton, Hellfire, Zero Wing and Out Zone (Toaplan, 1988-1990), for RP2350 boards with HDMI output. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck.
 
 # General Info
 
