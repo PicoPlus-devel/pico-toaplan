@@ -18,6 +18,7 @@ An emulator of the arcade games Truxton, Hellfire, Zero Wing and Out Zone (Toapl
 - **Adafruit Fruit Jam Touch Deck.** The games now run on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor, with sound from the speaker or the headphone jack of the Fruit Jam. *Tate mode* works with the Fruit Jam turned on its side. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-toaplan#fruit-jam-touch-deck) in the readme.
 - **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
 - **Button layout.** A NES controller now fires with B and uses A for button 2 (bomb, direction of fire or tractor beam). Controllers with four face buttons follow the new *Button Layout* setting, as in pico-infonesPlus. NES, the default, fires with the bottom button and uses the right one for button 2. SNES fires with Y and uses B for button 2. Rapid fire follows the fire button and is now called *Rapid Fire on B*.
+- **Game list.** Holding UP or DOWN for 1.5 seconds scrolls fast through the games until the button is released; LEFT and RIGHT do the same three games at a time.
 
 ## v0.1
 
