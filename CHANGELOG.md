@@ -1,5 +1,7 @@
 # pico-toaplan
 
+**v0.2** adds support for the Adafruit Fruit Jam Touch Deck, a *Button Layout* setting and fast scrolling in the game list, extends the volume setting to more boards, and lets USB controllers recover by themselves when they briefly stop responding.
+
 An emulator of the arcade games Truxton, Hellfire, Zero Wing and Out Zone (Toaplan, 1988-1990), for RP2350 boards with HDMI output. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck.
 
 # General Info
