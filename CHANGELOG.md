@@ -1,8 +1,8 @@
 # pico-toaplan
 
-**v0.2** adds support for the Adafruit Fruit Jam Touch Deck, a *Button Layout* setting and fast scrolling in the game list, extends the volume setting to more boards, and lets USB controllers recover by themselves when they briefly stop responding.
+**v0.2.1** adds support for the PicoPocket and PicoPocket Royale handhelds.
 
-An emulator of the arcade games Truxton, Hellfire, Zero Wing and Out Zone (Toaplan, 1988-1990), for RP2350 boards with HDMI output. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck.
+An emulator of the arcade games Truxton, Hellfire, Zero Wing and Out Zone (Toaplan, 1988-1990), for RP2350 boards with HDMI output. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck and the PicoPocket handhelds.
 
 # General Info
 
@@ -11,9 +11,13 @@ An emulator of the arcade games Truxton, Hellfire, Zero Wing and Out Zone (Toapl
 [See the readme for the supported boards, the game data and the controls](https://github.com/PicoPlus-devel/pico-toaplan#readme)
 
 > [!IMPORTANT]
-> An **RP2350** board with HSTX video output is required: the Adafruit Fruit Jam, a Pimoroni Pico Plus 2 or Raspberry Pi Pico 2, the Murmulator M2, the Adafruit Feather RP2350 with HSTX port, the Olimex RP2040-PICO-PC with a Pico Plus 2 or Pico 2, the Pico Computer 3 or the PCB for the Waveshare RP2350-PiZero. PSRAM is optional: without it, the games run from the board's flash. The original RP2040 (Pico 1) is not supported.
+> An **RP2350** board with HSTX video output or an LCD is required: the Adafruit Fruit Jam, a Pimoroni Pico Plus 2 or Raspberry Pi Pico 2, the Murmulator M2, the Adafruit Feather RP2350 with HSTX port, the Olimex RP2040-PICO-PC with a Pico Plus 2 or Pico 2, the Pico Computer 3, the PCB for the Waveshare RP2350-PiZero or the PicoPocket handhelds with a Pico 2. PSRAM is optional: without it, the games run from the board's flash. The original RP2040 (Pico 1) is not supported.
 
 # Changelog
+
+## v0.2.1
+
+- **PicoPocket and PicoPocket Royale.** The games now run on these handhelds with a Raspberry Pi Pico 2, with their own display, buttons and speaker, standalone or started from pico-bootLoader. A game is copied into the handheld's flash the first time it starts. See [PicoPocket and PicoPocket Royale](https://github.com/PicoPlus-devel/pico-toaplan#picopocket-and-picopocket-royale) in the readme.
 
 ## v0.2
 
@@ -23,22 +27,16 @@ An emulator of the arcade games Truxton, Hellfire, Zero Wing and Out Zone (Toapl
 - **Game list.** Holding UP or DOWN for 1.5 seconds scrolls fast through the games until the button is released; LEFT and RIGHT do the same three games at a time. The game played last no longer starts by itself after ten seconds: the list waits until you choose a game.
 - **Volume.** *Fruit Jam Volume Control* in the settings menu is now called *Volume* and also sets the level of the Feather RP2350 with the TLV320DAC3100 and the audio jack of the Olimex RP2040-PICO-PC. A short tune plays while it is selected, so you can hear the level.
 
-## v0.1
+## previous changes
 
-- First release: *Truxton*, *Hellfire*, *Zero Wing* and *Out Zone*, from MAME's ROM sets, with music and sound effects. With more than one game on the SD card, a carousel at the start shows them, with the title screen of each game; in pico-bootLoader's attract mode it runs on to the game that is about to start.
-- Two players, each with a controller.
-- *Out Zone* and *Truxton* are shown upright, or full screen for a monitor turned on its side with the *Tate mode* setting.
-- The DIP switches can be changed in the settings menu. Saving a change restarts the game.
-- *Zero Wing* flashes the whole screen red each time an enemy is destroyed. Because this can be harmful to people with photosensitive epilepsy, the flash is off by default; the *Kill flash* setting turns it on.
-- Boards without PSRAM, such as the Raspberry Pi Pico 2, run the games from flash. The first time a game starts, its data is copied into the board's flash, with a progress screen, and the board restarts into the game. Later starts take a fraction of a second. The flash holds one game at a time.
-- The games also run from [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), including its attract mode.
+See [HISTORY.md](https://github.com/PicoPlus-devel/pico-toaplan/blob/main/HISTORY.md)
 
 <a name="downloads___"></a>
 ## Downloads by configuration
 
 The ROM set installer for Windows: [updateAll.exe](https://github.com/PicoPlus-devel/pico-toaplan/releases/latest/download/updateAll.exe)
 
-Binaries for each configuration are listed below. Only RP2350-based boards with HSTX video output are supported.
+Binaries for each configuration are listed below. Only RP2350-based boards with HSTX video output or an LCD are supported.
 
 Wiring and assembly are the same as for the NES emulator; see the [pico-infonesPlus documentation](https://github.com/PicoPlus-devel/pico-infonesPlus#setup) for the RP2350 boards listed below.
 
@@ -48,6 +46,7 @@ Wiring and assembly are the same as for the NES emulator; see the [pico-infonesP
 |:--|:--|
 | Adafruit Fruit Jam | [picoToaplan_AdafruitFruitJam_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-toaplan/releases/latest/download/picoToaplan_AdafruitFruitJam_arm_piousb.uf2) |
 | Adafruit Fruit Jam with the Fruit Jam Touch Deck | [picoToaplan_AdafruitFruitJamTouchDeck_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-toaplan/releases/latest/download/picoToaplan_AdafruitFruitJamTouchDeck_arm_piousb.uf2) |
+| PicoPocket and PicoPocket Royale with a Pico 2 | [picoToaplan_PicoPocket_arm.uf2](https://github.com/PicoPlus-devel/pico-toaplan/releases/latest/download/picoToaplan_PicoPocket_arm.uf2) |
 | Adafruit Feather RP2350 with TLV320DAC3100 | [picoToaplan_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-toaplan/releases/latest/download/picoToaplan_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2) |
 
 ### Breadboard
