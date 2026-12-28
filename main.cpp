@@ -1045,7 +1045,11 @@ static void startDips(int set, int variant)
             dipOptions[k] = {dips[k].label, dips[k].help, dips[k].count, dips[k].names,
                              tp_dip_choice(&dips[k], defaults), dipGets[k], dipSets[k]};
     }
-    menuSetEmulatorOptions(dipOptions, menuDips);
+    uint32_t restartRows = 0; // the switches of the board, not the options
+    for (int k = 0; k < menuDips; k++)
+        if (dips[k].port != TP_DIP_OPTS)
+            restartRows |= 1u << k;
+    menuSetEmulatorOptions(dipOptions, menuDips, restartRows);
     tp_set_dips(dipPorts);
 }
 

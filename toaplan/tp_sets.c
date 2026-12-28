@@ -110,7 +110,7 @@ static const tp_romfile_t files_truxton[] = {
     {"b65_01.20a", 0xe974937f, 0x20000, TP_R_SPRITES, 0x40001, 0},
 }; /* 11 files */
 
-#define DIP_HELP(text) text ". Saving restarts game"
+#define DIP_HELP(text) text ". Restarts the game"
 #define DIP(label, text, port, mask, names, values) {label, DIP_HELP(text), port, mask, N(values), names, values}
 /* an option of the port (TP_DIP_OPTS): it applies at once, without a restart */
 #define OPT(label, text, mask, names, values) {label, text, TP_DIP_OPTS, mask, N(values), names, values}
