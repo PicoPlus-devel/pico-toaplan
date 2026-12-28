@@ -18,6 +18,7 @@ void splashPage(MenuGfx::Splash &page)
         {nullptr, "@adafruit"},
     };
     page.picture = &splashPicture;
+    page.clip = &splashPictureClip;
     page.title = "Pico-Toaplan";
     page.subtitle = "Toaplan arcade games";
     page.credits = credits;
